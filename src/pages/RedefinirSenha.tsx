@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AuthLayout, { Erro, botaoLaranja, linkVerde } from "../components/AuthLayout";
-import { Field, campoClass } from "../components/ui";
+import { CampoSenha, Field, campoClass } from "../components/ui";
 import { api, mensagemErro } from "../lib/api";
+import { validarSenha } from "../lib/senha";
 import type { EstadoLogin } from "./Login";
 
 export default function RedefinirSenha() {
@@ -17,8 +18,8 @@ export default function RedefinirSenha() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!token.trim()) return setErro("Informe o token de redefinição.");
-    if (senha.length < 8) return setErro("A nova senha deve ter pelo menos 8 caracteres.");
-    if (new TextEncoder().encode(senha).length > 72) return setErro("A nova senha deve ter no máximo 72 caracteres.");
+    const erroSenha = validarSenha(senha);
+    if (erroSenha) return setErro(erroSenha);
     if (senha !== confirmacao) return setErro("As senhas não conferem.");
 
     setEnviando(true);
@@ -47,9 +48,8 @@ export default function RedefinirSenha() {
         />
       </Field>
       <Field rotulo="Nova senha">
-        <input
+        <CampoSenha
           className={campoClass}
-          type="password"
           placeholder="Mínimo 8 caracteres"
           autoComplete="new-password"
           value={senha}
@@ -57,9 +57,8 @@ export default function RedefinirSenha() {
         />
       </Field>
       <Field rotulo="Confirmar senha">
-        <input
+        <CampoSenha
           className={campoClass}
-          type="password"
           placeholder="Repita a nova senha"
           autoComplete="new-password"
           value={confirmacao}

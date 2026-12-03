@@ -1,5 +1,5 @@
-import type { ReactNode, SelectHTMLAttributes } from "react";
-import { ChevronDown } from "lucide-react";
+import { useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { diasAte } from "../lib/format";
 
 /** Cabeçalho padrão das telas internas. */
@@ -28,6 +28,26 @@ export function Field({ rotulo, dica, children }: { rotulo: string; dica?: React
 
 export const campoClass =
   "w-full rounded-xl border border-input bg-background px-4 py-3 text-foreground outline-none transition placeholder:text-muted-foreground/60 focus:border-primary focus:bg-card focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-60";
+
+/** Campo de senha com botão de olho para mostrar/ocultar o texto. */
+export function CampoSenha({ className = "", ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [visivel, setVisivel] = useState(false);
+  const Icone = visivel ? EyeOff : Eye;
+  return (
+    <div className="relative">
+      <input {...props} type={visivel ? "text" : "password"} className={`${className} pr-12`} />
+      <button
+        type="button"
+        onClick={() => setVisivel((v) => !v)}
+        aria-label={visivel ? "Ocultar senha" : "Mostrar senha"}
+        aria-pressed={visivel}
+        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+      >
+        <Icone className="h-5 w-5" />
+      </button>
+    </div>
+  );
+}
 
 /** Select nativo com seta customizada. */
 export function Select({ className = "", children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {

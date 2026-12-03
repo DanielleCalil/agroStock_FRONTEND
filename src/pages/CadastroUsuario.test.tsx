@@ -44,17 +44,29 @@ describe("Cadastro de usuário", () => {
     await preencher(user, {
       login: "  maria ",
       email: "maria@fazenda.com",
-      senha: "Senha1234",
-      confirmacao: "Senha1234",
+      senha: "Senha@1234",
+      confirmacao: "Senha@1234",
     });
     expect(await screen.findByTestId("destino")).toHaveTextContent("/login | Conta criada! Entre com sua senha.");
-    expect(corpos(f, "POST /usuarios")[0]).toEqual({ login: "maria", email: "maria@fazenda.com", senha: "Senha1234" });
+    expect(corpos(f, "POST /usuarios")[0]).toEqual({ login: "maria", email: "maria@fazenda.com", senha: "Senha@1234" });
   });
 
   it("F14 exibe o erro 409 da API (login já existente)", async () => {
     fetchFalso({ "POST /usuarios": { status: 409, corpo: { erro: "já existe um usuário com este login" } } });
     const { user } = renderizar(<CadastroUsuario />);
-    await preencher(user, { login: "maria", email: "maria@fazenda.com", senha: "Senha1234", confirmacao: "Senha1234" });
+    await preencher(user, { login: "maria", email: "maria@fazenda.com", senha: "Senha@1234", confirmacao: "Senha@1234" });
     expect(await screen.findByText("já existe um usuário com este login")).toBeInTheDocument();
+  });
+
+  it("F27 o olho alterna a visibilidade da senha", async () => {
+    fetchFalso({});
+    const { user } = renderizar(<CadastroUsuario />);
+    const senha = screen.getByPlaceholderText(campos.senha);
+    expect(senha).toHaveAttribute("type", "password");
+    await user.click(screen.getAllByRole("button", { name: "Mostrar senha" })[0]);
+    expect(senha).toHaveAttribute("type", "text");
+    expect(screen.getByPlaceholderText(campos.confirmacao)).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "Ocultar senha" }));
+    expect(senha).toHaveAttribute("type", "password");
   });
 });

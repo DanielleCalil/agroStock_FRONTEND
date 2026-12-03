@@ -37,8 +37,8 @@ describe("Recuperação de senha", () => {
     const f = fetchFalso({});
     const { user } = renderizar(<RedefinirSenha />, rota);
     expect(screen.getByLabelText("Token")).toHaveValue("abc123");
-    await user.type(screen.getByLabelText("Nova senha"), "Senha1234");
-    await user.type(screen.getByLabelText("Confirmar senha"), "Senha9999");
+    await user.type(screen.getByLabelText("Nova senha"), "Senha@1234");
+    await user.type(screen.getByLabelText("Confirmar senha"), "Senha@9999");
     await user.click(screen.getByRole("button", { name: "Redefinir senha" }));
     expect(screen.getByText("As senhas não conferem.")).toBeInTheDocument();
     expect(corpos(f, "POST /senha/redefinir")).toHaveLength(0);
@@ -49,18 +49,18 @@ describe("Recuperação de senha", () => {
       "POST /senha/redefinir": { status: 200, corpo: { mensagem: "Senha redefinida com sucesso." } },
     });
     const { user } = renderizar(<RedefinirSenha />, rota);
-    await user.type(screen.getByLabelText("Nova senha"), "NovaSenha456");
-    await user.type(screen.getByLabelText("Confirmar senha"), "NovaSenha456");
+    await user.type(screen.getByLabelText("Nova senha"), "NovaSenha@456");
+    await user.type(screen.getByLabelText("Confirmar senha"), "NovaSenha@456");
     await user.click(screen.getByRole("button", { name: "Redefinir senha" }));
     expect(await screen.findByTestId("destino")).toHaveTextContent("/login | Senha redefinida com sucesso");
-    expect(corpos(f, "POST /senha/redefinir")[0]).toEqual({ token: "abc123", novaSenha: "NovaSenha456" });
+    expect(corpos(f, "POST /senha/redefinir")[0]).toEqual({ token: "abc123", novaSenha: "NovaSenha@456" });
   });
 
   it("F21 token inválido/expirado mostra o erro da API", async () => {
     fetchFalso({ "POST /senha/redefinir": { status: 400, corpo: { erro: "token inválido ou expirado" } } });
     const { user } = renderizar(<RedefinirSenha />, rota);
-    await user.type(screen.getByLabelText("Nova senha"), "NovaSenha456");
-    await user.type(screen.getByLabelText("Confirmar senha"), "NovaSenha456");
+    await user.type(screen.getByLabelText("Nova senha"), "NovaSenha@456");
+    await user.type(screen.getByLabelText("Confirmar senha"), "NovaSenha@456");
     await user.click(screen.getByRole("button", { name: "Redefinir senha" }));
     expect(await screen.findByText("token inválido ou expirado")).toBeInTheDocument();
   });

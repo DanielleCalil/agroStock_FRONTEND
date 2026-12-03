@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import AuthLayout, { Erro, Toast, botaoLaranja, linkVerde } from "../components/AuthLayout";
-import { Field, campoClass } from "../components/ui";
+import { CampoSenha, Field, campoClass } from "../components/ui";
 import { mensagemErro } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
@@ -56,9 +56,8 @@ export default function Login() {
         />
       </Field>
       <Field rotulo="Senha">
-        <input
+        <CampoSenha
           className={campoClass}
-          type="password"
           placeholder="Digite sua senha"
           autoComplete="current-password"
           autoFocus={!!estado?.login}

@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import AuthLayout, { Erro, botaoLaranja, linkVerde } from "../components/AuthLayout";
-import { Field, campoClass } from "../components/ui";
+import { CampoSenha, Field, campoClass } from "../components/ui";
 import { mensagemErro } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { validarSenha } from "../lib/senha";
 import type { EstadoLogin } from "./Login";
 
 type Form = { login: string; email: string; senha: string; confirmacao: string };
@@ -18,8 +19,8 @@ function validar(f: Form): Erros {
   else if (login.includes("@")) e.login = 'O usuário não pode conter "@".';
   if (!f.email.trim()) e.email = "Informe o e-mail.";
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "E-mail inválido.";
-  if (f.senha.length < 8) e.senha = "A senha deve ter pelo menos 8 caracteres.";
-  else if (new TextEncoder().encode(f.senha).length > 72) e.senha = "A senha deve ter no máximo 72 caracteres.";
+  const erroSenha = validarSenha(f.senha);
+  if (erroSenha) e.senha = erroSenha;
   if (f.confirmacao !== f.senha) e.confirmacao = "As senhas não conferem.";
   return e;
 }
@@ -77,12 +78,12 @@ export default function CadastroUsuario() {
           <input {...campo("email")} type="email" placeholder="Digite seu e-mail" autoComplete="email" maxLength={255} />
           <MsgCampo texto={erros.email} />
         </Field>
-        <Field rotulo="Senha">
-          <input {...campo("senha")} type="password" placeholder="Mínimo 8 caracteres" autoComplete="new-password" />
+        <Field rotulo="Senha" dica={!erros.senha && "Com maiúscula, número e caractere especial."}>
+          <CampoSenha {...campo("senha")} placeholder="Mínimo 8 caracteres" autoComplete="new-password" />
           <MsgCampo texto={erros.senha} />
         </Field>
         <Field rotulo="Confirmar senha">
-          <input {...campo("confirmacao")} type="password" placeholder="Repita a senha" autoComplete="new-password" />
+          <CampoSenha {...campo("confirmacao")} placeholder="Repita a senha" autoComplete="new-password" />
           <MsgCampo texto={erros.confirmacao} />
         </Field>
       </div>
