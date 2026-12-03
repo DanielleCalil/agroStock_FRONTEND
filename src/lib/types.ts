@@ -34,7 +34,7 @@ export interface Movimentacao {
   usuarioLogin?: string;
   tipo: TipoMovimentacao;
   quantidade: number;
-  instante: string; // AAAA-MM-DDTHH:MM:SS (hora local do servidor)
+  instante: string; // AAAA-MM-DDTHH:MM:SS (hora de Brasília, sem fuso)
   motivo: string | null;
   chaveRequisicao: string;
   saldoLote?: number; // saldo do lote logo após a operação

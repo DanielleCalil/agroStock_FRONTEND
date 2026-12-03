@@ -40,7 +40,7 @@ export default function Painel() {
     movs.recarregar();
   }
 
-  const hoje = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  const hoje = diaRelativo(0).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
   return (
     <AppShell largo>

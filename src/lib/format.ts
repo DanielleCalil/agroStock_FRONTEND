@@ -9,12 +9,19 @@ export function dataISO(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** Hoje (meia-noite local) somado de `dias`. */
+// Os horários do sistema são gravados em hora de Brasília; o "hoje" segue o
+// mesmo fuso, mesmo para quem acessa de MT, RO, AM, AC etc.
+const diaEmBrasilia = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Hoje em Brasília (como meia-noite local) somado de `dias`. */
 export function diaRelativo(dias: number): Date {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() + dias);
-  return d;
+  const [a, m, d] = diaEmBrasilia.format(new Date()).split("-").map(Number);
+  return new Date(a, m - 1, d + dias);
 }
 
 /** Dias de hoje até a data AAAA-MM-DD (negativo = já passou). */

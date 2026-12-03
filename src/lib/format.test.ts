@@ -22,4 +22,12 @@ describe("format", () => {
     expect(diasAte("2026-11-24")).toBe(0);
     expect(diasAte("2026-11-20")).toBe(-4);
   });
+
+  it("F04 o dia de hoje segue o horário de Brasília", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-25T01:30:00Z")); // 24/11 às 22h30 em Brasília
+    expect(dataISO(diaRelativo(0))).toBe("2026-11-24");
+    expect(dataISO(diaRelativo(-1))).toBe("2026-11-23");
+    expect(diasAte("2026-11-25")).toBe(1);
+  });
 });
